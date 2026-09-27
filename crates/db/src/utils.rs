@@ -1,5 +1,4 @@
 #[allow(dead_code)]
-
 pub fn make_db_url() -> String {
     let name = std::env::var("DATABASE_NAME").unwrap();
     let user = std::env::var("DATABASE_USER").unwrap();
