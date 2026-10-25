@@ -6,7 +6,15 @@ edition.workspace = true
 [dependencies]
 axum = { workspace = true }
 tokio = { workspace = true }
-db = { path = "../db" }
+sea-orm = { workspace = true }
+uuid = { workspace = true, features = [ "v7", "serde" ] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+axum = { workspace = true, features = [ "macros" ] }
 
 [lints]
 workspace = true
