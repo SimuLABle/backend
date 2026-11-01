@@ -1,5 +1,6 @@
 use sea_orm::{Database, DatabaseConnection, DbErr};
 
+pub mod entity;
 pub mod error;
 
 fn make_db_url() -> String {
