@@ -1,4 +1,4 @@
-use std::net::SocketAddr;
+use std::{net::SocketAddr, sync::Arc};
 
 use axum::{Router, routing::get};
 use sea_orm::DatabaseConnection;
@@ -10,16 +10,16 @@ pub struct AppState {
     db: DatabaseConnection,
 }
 
-fn build_router(state: AppState) -> Router {
+fn build_router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/", get(|| async { "Hello, backend!" }))
         .with_state(state)
 }
 
 pub async fn start() {
-    let state = AppState {
+    let state = Arc::new(AppState {
         db: db::connect().await.unwrap(),
-    };
+    });
 
     // build our application with a single route
     let app = build_router(state);
