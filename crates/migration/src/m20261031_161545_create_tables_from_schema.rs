@@ -1,4 +1,4 @@
-use db::entity::*;
+use entity::*;
 use sea_orm_migration::{
     prelude::*,
     sea_orm::{Schema, TransactionTrait},

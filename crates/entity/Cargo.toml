@@ -1,13 +1,11 @@
 [package]
-name = "db"
+name = "entity"
 version.workspace = true
 edition.workspace = true
 description.workspace = true
 
 [dependencies]
 sea-orm = { workspace = true }
-uuid = { workspace = true, features = ["v7"] }
-thiserror = { workspace = true }
 
 [lints]
 workspace = true

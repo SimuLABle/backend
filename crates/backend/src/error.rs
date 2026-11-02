@@ -14,13 +14,7 @@ pub enum ApiError {
     Conflict(&'static str),
 
     #[error(transparent)]
-    Db(#[from] db::error::DbError),
-}
-
-impl From<sea_orm::DbErr> for ApiError {
-    fn from(value: sea_orm::DbErr) -> Self {
-        Self::Db(value.into())
-    }
+    Db(#[from] sea_orm::DbErr),
 }
 
 impl IntoResponse for ApiError {

@@ -3,7 +3,9 @@ use std::{net::SocketAddr, sync::Arc};
 use axum::{Router, routing::get};
 use sea_orm::DatabaseConnection;
 
+mod db;
 pub mod error;
+pub mod users;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -13,6 +15,7 @@ pub struct AppState {
 fn build_router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/", get(|| async { "Hello, backend!" }))
+        .merge(users::router())
         .with_state(state)
 }
 
