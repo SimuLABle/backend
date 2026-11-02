@@ -3,6 +3,8 @@ use std::net::SocketAddr;
 use axum::{Router, routing::get};
 use sea_orm::DatabaseConnection;
 
+pub mod error;
+
 #[derive(Clone)]
 pub struct AppState {
     db: DatabaseConnection,
