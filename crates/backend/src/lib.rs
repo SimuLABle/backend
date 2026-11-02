@@ -1,14 +1,26 @@
 use std::net::SocketAddr;
 
 use axum::{Router, routing::get};
+use sea_orm::DatabaseConnection;
 
-fn build_router() -> Router {
-    Router::new().route("/", get(|| async { "Hello, backend!" }))
+#[derive(Clone)]
+pub struct AppState {
+    db: DatabaseConnection,
+}
+
+fn build_router(state: AppState) -> Router {
+    Router::new()
+        .route("/", get(|| async { "Hello, backend!" }))
+        .with_state(state)
 }
 
 pub async fn start() {
+    let state = AppState {
+        db: db::connect().await.unwrap(),
+    };
+
     // build our application with a single route
-    let app = build_router();
+    let app = build_router(state);
 
     // set the address for the server to listen on
     let addr: SocketAddr = "127.0.0.1:3000".parse().unwrap();
