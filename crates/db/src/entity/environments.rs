@@ -13,7 +13,7 @@ pub struct Model {
     #[sea_orm(unique)]
     pub slug: String,
 
-    pub cover_image: Uuid,
+    pub cover_image: Option<Uuid>,
 
     pub short_description: String,
     #[sea_orm(column_type = "Text")]
@@ -22,11 +22,13 @@ pub struct Model {
     #[sea_orm(unique)]
     pub workspace_id: Uuid,
 
-    pub created_by: Option<Uuid>,
+    pub created_by: Uuid,
+
+    #[sea_orm(default_expr = "Expr::current_timestamp()")]
     pub created_at: DateTimeWithTimeZone,
-
-    pub public: bool,
-
+    #[sea_orm(default_expr = "Expr::current_timestamp()")]
+    pub updated_at: TimeDateTimeWithTimeZone,
+    pub published_at: Option<DateTimeWithTimeZone>,
     pub deleted_at: Option<DateTimeWithTimeZone>,
 
     #[sea_orm(has_many)]
@@ -45,7 +47,7 @@ pub struct Model {
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub creator: BelongsTo<Option<super::users::Entity>>,
+    pub creator: BelongsTo<super::users::Entity>,
 
     #[sea_orm(
         belongs_to,

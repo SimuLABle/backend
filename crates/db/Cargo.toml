@@ -6,6 +6,7 @@ description.workspace = true
 
 [dependencies]
 sea-orm = { workspace = true }
+uuid = { workspace = true, features = ["v7"] }
 thiserror = { workspace = true }
 
 [lints]

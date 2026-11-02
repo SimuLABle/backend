@@ -12,6 +12,9 @@ pub struct Model {
     pub environment_id: i32,
     pub environment_version_id: Uuid,
 
+    pub challenge_id: i32,
+    pub challenge_version_id: Uuid,
+
     pub init_override_script: Option<Uuid>,
     pub update_script: Uuid,
 
@@ -28,15 +31,6 @@ pub struct Model {
 
     #[sea_orm(
         belongs_to,
-        from = "id",
-        to = "id",
-        on_update = "NoAction",
-        on_delete = "Restrict"
-    )]
-    pub execution: BelongsTo<super::executions::Entity>,
-
-    #[sea_orm(
-        belongs_to,
         relation_enum = "EnvironmentVersion",
         from = "environment_version_id",
         to = "id",
@@ -44,6 +38,34 @@ pub struct Model {
         on_delete = "Restrict"
     )]
     pub environment_version: BelongsTo<super::workspace_versions::Entity>,
+
+    #[sea_orm(
+        belongs_to,
+        from = "challenge_id",
+        to = "id",
+        on_update = "NoAction",
+        on_delete = "Restrict"
+    )]
+    pub challenge: BelongsTo<super::challenges::Entity>,
+
+    #[sea_orm(
+        belongs_to,
+        relation_enum = "ChallengeVersion",
+        from = "challenge_version_id",
+        to = "id",
+        on_update = "NoAction",
+        on_delete = "Restrict"
+    )]
+    pub challenge_version: BelongsTo<super::workspace_versions::Entity>,
+
+    #[sea_orm(
+        belongs_to,
+        from = "id",
+        to = "id",
+        on_update = "NoAction",
+        on_delete = "Restrict"
+    )]
+    pub execution: BelongsTo<super::executions::Entity>,
 
     #[sea_orm(
         belongs_to,
