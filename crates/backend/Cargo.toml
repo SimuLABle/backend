@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+db = { path = "../db" }
+
 axum = { workspace = true }
 tokio = { workspace = true }
 sea-orm = { workspace = true }
