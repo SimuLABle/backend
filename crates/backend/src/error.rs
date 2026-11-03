@@ -10,9 +10,6 @@ pub enum ApiError {
     #[error("{0} not found")]
     NotFound(&'static str),
 
-    #[error("{0}")]
-    Conflict(&'static str),
-
     #[error(transparent)]
     Db(#[from] sea_orm::DbErr),
 }
@@ -21,7 +18,6 @@ impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let status = match &self {
             ApiError::NotFound(_) => StatusCode::NOT_FOUND,
-            ApiError::Conflict(_) => StatusCode::CONFLICT,
             ApiError::Db(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
 
