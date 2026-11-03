@@ -4,11 +4,11 @@ use axum::{Router, routing::get};
 use sea_orm::DatabaseConnection;
 
 mod db;
-pub mod error;
-pub mod users;
+pub(crate) mod error;
+pub(crate) mod users;
 
 #[derive(Clone)]
-pub struct AppState {
+pub(crate) struct AppState {
     db: DatabaseConnection,
 }
 
