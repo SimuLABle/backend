@@ -51,6 +51,8 @@ pub struct Model {
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
+    #[sea_orm(has_many = "super::accounts::Entity")]
+    Accounts,
     #[sea_orm(has_many = "super::audit_logs::Entity")]
     AuditLogs,
     #[sea_orm(has_many = "super::challenges::Entity")]
@@ -67,8 +69,11 @@ pub enum Relation {
     WorkspaceVersions,
 }
 
-    #[sea_orm(has_many)]
-    pub created_challenges: HasMany<super::challenges::Entity>,
+impl Related<super::accounts::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Accounts.def()
+    }
+}
 
 impl Related<super::audit_logs::Entity> for Entity {
     fn to() -> RelationDef {
