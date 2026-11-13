@@ -16,7 +16,9 @@ fn build_router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/", get(|| async { "Hello, backend!" }))
         .merge(users::router())
-        .with_state(state)
+        .with_state(state);
+
+    Router::new().nest("/api", router)
 }
 
 pub async fn start() {
