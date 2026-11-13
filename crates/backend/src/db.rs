@@ -1,10 +1,10 @@
 use sea_orm::{Database, DatabaseConnection, DbErr};
 
 fn make_db_url() -> String {
-    let name = std::env::var("DATABASE_NAME").unwrap();
-    let user = std::env::var("DATABASE_USER").unwrap();
-    let password = std::env::var("DATABASE_PASS").unwrap();
-    let port = std::env::var("DATABASE_PORT").unwrap();
+    let name = std::env::var("DATABASE_NAME").expect("DATABASE_NAME is not set");
+    let user = std::env::var("DATABASE_USER").expect("DATABASE_USER is not set");
+    let password = std::env::var("DATABASE_PASS").expect("DATABASE_PASS is not set");
+    let port = std::env::var("DATABASE_PORT").expect("DATABASE_PORT is not set");
 
     format!(
         "postgres://{}:{}@127.0.0.1:{}/{}",
