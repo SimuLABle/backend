@@ -1,8 +1,12 @@
 use std::{net::SocketAddr, sync::Arc};
 
 use axum::{Router, routing::get};
+use better_auth::integrations::axum::AxumIntegration;
 use sea_orm::DatabaseConnection;
 
+use auth::Auth;
+
+pub(crate) mod auth;
 mod db;
 pub(crate) mod error;
 pub(crate) mod users;
@@ -10,6 +14,7 @@ pub(crate) mod users;
 #[derive(Clone)]
 pub(crate) struct AppState {
     db: DatabaseConnection,
+    auth: Arc<Auth>,
 }
 
 fn build_addr() -> SocketAddr {
@@ -22,18 +27,32 @@ fn build_addr() -> SocketAddr {
 }
 
 fn build_router(state: Arc<AppState>) -> Router {
+    let auth_router = state
+        .auth
+        .clone()
+        .axum_router_with_state()
+        .with_state(state.auth.clone());
+
     let router = Router::new()
         .route("/", get(|| async { "Hello, backend!" }))
         .nest("/users", users::router())
+        .nest("/auth", auth_router)
         .with_state(state);
 
     Router::new().nest("/api", router)
 }
 
 pub async fn start() {
+    tracing_subscriber::fmt::init();
+
     let db = db::connect().await.unwrap();
 
-    let state = Arc::new(AppState { db });
+    let secret = std::env::var("APP_SECRET").expect("APP_SECRET (>= 32 chars)");
+    let auth = auth::build(db.clone(), &secret, "http://localhost:3000")
+        .await
+        .unwrap();
+
+    let state = Arc::new(AppState { db, auth });
 
     // build our application with the router
     let app = build_router(state);
