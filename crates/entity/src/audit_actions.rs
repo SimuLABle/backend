@@ -2,7 +2,6 @@
 
 use sea_orm::entity::prelude::*;
 
-#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "audit_actions")]
 pub struct Model {
@@ -10,9 +9,18 @@ pub struct Model {
     pub id: i16,
     #[sea_orm(unique)]
     pub name: String,
+}
 
-    #[sea_orm(has_many)]
-    pub audit_logs: HasMany<super::audit_logs::Entity>,
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {
+    #[sea_orm(has_many = "super::audit_logs::Entity")]
+    AuditLogs,
+}
+
+impl Related<super::audit_logs::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::AuditLogs.def()
+    }
 }
 
 impl ActiveModelBehavior for ActiveModel {}

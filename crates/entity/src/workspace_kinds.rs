@@ -2,7 +2,6 @@
 
 use sea_orm::entity::prelude::*;
 
-#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "workspace_kinds")]
 pub struct Model {
@@ -11,12 +10,40 @@ pub struct Model {
 
     #[sea_orm(unique)]
     pub name: String,
+}
 
-    #[sea_orm(has_many)]
-    pub workspaces: HasMany<super::workspaces::Entity>,
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {
+    #[sea_orm(has_many = "super::workspace_kind_roles::Entity")]
+    WorkspaceKindRoles,
 
-    #[sea_orm(has_many, via = "workspace_kind_roles")]
-    pub roles: HasMany<super::workspace_file_roles::Entity>,
+    #[sea_orm(has_many = "super::workspaces::Entity")]
+    Workspaces,
+}
+
+impl Related<super::workspace_kind_roles::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::WorkspaceKindRoles.def()
+    }
+}
+
+impl Related<super::workspaces::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Workspaces.def()
+    }
+}
+
+impl Related<super::workspace_file_roles::Entity> for Entity {
+    fn to() -> RelationDef {
+        super::workspace_kind_roles::Relation::WorkspaceFileRoles.def()
+    }
+    fn via() -> Option<RelationDef> {
+        Some(
+            super::workspace_kind_roles::Relation::WorkspaceKinds
+                .def()
+                .rev(),
+        )
+    }
 }
 
 impl ActiveModelBehavior for ActiveModel {}

@@ -2,7 +2,6 @@
 
 use sea_orm::entity::prelude::*;
 
-#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "environments")]
 pub struct Model {
@@ -25,38 +24,71 @@ pub struct Model {
     pub created_by: Uuid,
 
     #[sea_orm(default_expr = "Expr::current_timestamp()")]
-    pub created_at: DateTimeWithTimeZone,
+    pub created_at: DateTimeUtc,
     #[sea_orm(default_expr = "Expr::current_timestamp()")]
-    pub updated_at: TimeDateTimeWithTimeZone,
-    pub published_at: Option<DateTimeWithTimeZone>,
-    pub deleted_at: Option<DateTimeWithTimeZone>,
+    pub updated_at: DateTimeUtc,
+    pub published_at: Option<DateTimeUtc>,
+    pub deleted_at: Option<DateTimeUtc>,
+}
 
-    #[sea_orm(has_many)]
-    pub challenges: HasMany<super::challenges::Entity>,
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {
+    #[sea_orm(has_many = "super::challenges::Entity")]
+    Challenges,
 
-    #[sea_orm(has_many)]
-    pub sandboxes: HasMany<super::sandboxes::Entity>,
+    #[sea_orm(has_many = "super::sandboxes::Entity")]
+    Sandboxes,
 
-    #[sea_orm(has_many)]
-    pub user_scripts: HasMany<super::user_scripts::Entity>,
+    #[sea_orm(has_many = "super::user_scripts::Entity")]
+    UserScripts,
 
     #[sea_orm(
-        belongs_to,
-        from = "created_by",
-        to = "id",
+        belongs_to = "super::users::Entity",
+        from = "Column::CreatedBy",
+        to = "super::users::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub creator: BelongsTo<super::users::Entity>,
+    Creator,
 
     #[sea_orm(
-        belongs_to,
-        from = "workspace_id",
-        to = "id",
+        belongs_to = "super::workspaces::Entity",
+        from = "Column::WorkspaceId",
+        to = "super::workspaces::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub workspace: BelongsTo<super::workspaces::Entity>,
+    Workspace,
+}
+
+impl Related<super::challenges::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Challenges.def()
+    }
+}
+
+impl Related<super::sandboxes::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Sandboxes.def()
+    }
+}
+
+impl Related<super::user_scripts::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::UserScripts.def()
+    }
+}
+
+impl Related<super::users::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Creator.def()
+    }
+}
+
+impl Related<super::workspaces::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Workspace.def()
+    }
 }
 
 impl ActiveModelBehavior for ActiveModel {}

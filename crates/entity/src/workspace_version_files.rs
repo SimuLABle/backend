@@ -2,7 +2,6 @@
 
 use sea_orm::entity::prelude::*;
 
-#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "workspace_version_files")]
 pub struct Model {
@@ -12,33 +11,54 @@ pub struct Model {
     pub role_id: i16,
 
     pub blob_hash: Vec<u8>,
+}
 
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {
     #[sea_orm(
-        belongs_to,
-        from = "blob_hash",
-        to = "hash",
+        belongs_to = "super::blobs::Entity",
+        from = "Column::BlobHash",
+        to = "super::blobs::Column::Hash",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub blob: BelongsTo<super::blobs::Entity>,
+    Blobs,
 
     #[sea_orm(
-        belongs_to,
-        from = "role_id",
-        to = "id",
+        belongs_to = "super::workspace_file_roles::Entity",
+        from = "Column::RoleId",
+        to = "super::workspace_file_roles::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub role: BelongsTo<super::workspace_file_roles::Entity>,
+    WorkspaceFileRoles,
 
     #[sea_orm(
-        belongs_to,
-        from = "workspace_version_id",
-        to = "id",
+        belongs_to = "super::workspace_versions::Entity",
+        from = "Column::WorkspaceVersionId",
+        to = "super::workspace_versions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub workspace_version: BelongsTo<super::workspace_versions::Entity>,
+    WorkspaceVersions,
+}
+
+impl Related<super::blobs::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Blobs.def()
+    }
+}
+
+impl Related<super::workspace_file_roles::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::WorkspaceFileRoles.def()
+    }
+}
+
+impl Related<super::workspace_versions::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::WorkspaceVersions.def()
+    }
 }
 
 impl ActiveModelBehavior for ActiveModel {}

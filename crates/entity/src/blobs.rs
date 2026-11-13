@@ -2,24 +2,32 @@
 
 use sea_orm::entity::prelude::*;
 
-#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "blobs")]
 pub struct Model {
     #[sea_orm(primary_key, auto_increment = false, comment = "SHA256 (raw 32 bits)")]
     pub hash: Vec<u8>,
 
-    /// Size in bytes.
+    /// Size in bytes
     #[sea_orm(comment = "in bytes")]
     pub size: i64,
 
     pub ref_count: i32,
 
     #[sea_orm(default_expr = "Expr::current_timestamp()")]
-    pub created_at: DateTimeWithTimeZone,
+    pub created_at: DateTimeUtc,
+}
 
-    #[sea_orm(has_many)]
-    pub workspace_version_files: HasMany<super::workspace_version_files::Entity>,
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {
+    #[sea_orm(has_many = "super::workspace_version_files::Entity")]
+    WorkspaceVersionFiles,
+}
+
+impl Related<super::workspace_version_files::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::WorkspaceVersionFiles.def()
+    }
 }
 
 impl ActiveModelBehavior for ActiveModel {}
