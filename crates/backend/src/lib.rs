@@ -13,7 +13,7 @@ pub(crate) struct AppState {
 }
 
 fn build_router(state: Arc<AppState>) -> Router {
-    Router::new()
+    let router = Router::new()
         .route("/", get(|| async { "Hello, backend!" }))
         .merge(users::router())
         .with_state(state);
