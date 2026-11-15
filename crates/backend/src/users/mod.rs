@@ -9,7 +9,5 @@ mod handlers;
 pub(crate) mod queries;
 
 pub fn router() -> Router<Arc<AppState>> {
-    Router::new()
-        .route("/{id}", get(handlers::find_by_id))
-        .nest("/scripts", scripts::router())
+    Router::new().route("/{id}", get(handlers::find_by_id))
 }
