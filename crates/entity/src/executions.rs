@@ -39,11 +39,12 @@ pub enum Relation {
     )]
     ExecutionStatus,
 
-    // #[sea_orm(has_one = "super::runs::Entity")]
-    // Runs,
-    //
-    // #[sea_orm(has_one = "super::sandboxes::Entity")]
-    // Sandboxes,
+    #[sea_orm(has_one = "super::runs::Entity")]
+    Runs,
+
+    #[sea_orm(has_one = "super::sandboxes::Entity")]
+    Sandboxes,
+
     #[sea_orm(
         belongs_to = "super::users::Entity",
         from = "Column::CreatedBy",
@@ -60,17 +61,17 @@ impl Related<super::execution_status::Entity> for Entity {
     }
 }
 
-// impl Related<super::runs::Entity> for Entity {
-// fn to() -> RelationDef {
-// Relation::Runs.def()
-// }
-// }
-//
-// impl Related<super::sandboxes::Entity> for Entity {
-// fn to() -> RelationDef {
-// Relation::Sandboxes.def()
-// }
-// }
+impl Related<super::runs::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Runs.def()
+    }
+}
+
+impl Related<super::sandboxes::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Sandboxes.def()
+    }
+}
 
 impl Related<super::users::Entity> for Entity {
     fn to() -> RelationDef {
