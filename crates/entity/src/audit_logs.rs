@@ -2,14 +2,13 @@
 
 use sea_orm::entity::prelude::*;
 
-#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "audit_logs")]
 pub struct Model {
     #[sea_orm(primary_key, auto_increment = false)]
     pub id: Uuid,
     #[sea_orm(primary_key, auto_increment = false)]
-    pub created_at: DateTimeWithTimeZone,
+    pub created_at: DateTimeUtc,
 
     pub request_id: Option<Uuid>,
 
@@ -21,33 +20,54 @@ pub struct Model {
 
     #[sea_orm(column_type = "JsonBinary", nullable)]
     pub changes: Option<Json>,
+}
 
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {
     #[sea_orm(
-        belongs_to,
-        from = "action_id",
-        to = "id",
+        belongs_to = "super::audit_actions::Entity",
+        from = "Column::ActionId",
+        to = "super::audit_actions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub action: BelongsTo<super::audit_actions::Entity>,
+    Action,
 
     #[sea_orm(
-        belongs_to,
-        from = "resource_type_id",
-        to = "id",
+        belongs_to = "super::audit_resource_types::Entity",
+        from = "Column::ResourceTypeId",
+        to = "super::audit_resource_types::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub resource_type: BelongsTo<super::audit_resource_types::Entity>,
+    ResourceType,
 
     #[sea_orm(
-        belongs_to,
-        from = "actor_user_id",
-        to = "id",
+        belongs_to = "super::users::Entity",
+        from = "Column::ActorUserId",
+        to = "super::users::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub actor: BelongsTo<Option<super::users::Entity>>,
+    User,
+}
+
+impl Related<super::audit_actions::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Action.def()
+    }
+}
+
+impl Related<super::audit_resource_types::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::ResourceType.def()
+    }
+}
+
+impl Related<super::users::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::User.def()
+    }
 }
 
 impl ActiveModelBehavior for ActiveModel {}

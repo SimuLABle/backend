@@ -2,6 +2,7 @@
 
 pub mod prelude;
 
+pub mod accounts;
 pub mod audit_actions;
 pub mod audit_logs;
 pub mod audit_resource_types;
@@ -10,11 +11,14 @@ pub mod challenges;
 pub mod environments;
 pub mod execution_status;
 pub mod executions;
+pub mod jwks;
+pub mod rate_limits;
 pub mod runs;
 pub mod sandboxes;
 pub mod sessions;
 pub mod user_scripts;
 pub mod users;
+pub mod verifications;
 pub mod workspace_file_roles;
 pub mod workspace_kind_roles;
 pub mod workspace_kinds;

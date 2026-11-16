@@ -24,7 +24,13 @@ impl MigrationTrait for Migration {
         for mut stmt in [
             // Users
             schema.create_table_from_entity(users::Entity),
+            // Auth
             schema.create_table_from_entity(sessions::Entity),
+            schema.create_table_from_entity(accounts::Entity),
+            schema.create_table_from_entity(verifications::Entity),
+            schema.create_table_from_entity(jwks::Entity),
+            // Security
+            schema.create_table_from_entity(rate_limits::Entity),
             // Scripting
             schema.create_table_from_entity(blobs::Entity),
             schema.create_table_from_entity(workspace_kinds::Entity),
@@ -58,12 +64,9 @@ impl MigrationTrait for Migration {
             let status = transaction_manager
                 .create_table(stmt.if_not_exists().to_owned())
                 .await;
-            match status {
-                Err(err) => {
-                    transaction.rollback().await?;
-                    panic!("{}", err)
-                }
-                _ => (),
+            if let Err(err) = status {
+                transaction.rollback().await?;
+                panic!("{}", err)
             }
 
             println!("Table '{}' has been created", table_name);
@@ -98,19 +101,22 @@ impl MigrationTrait for Migration {
             "workspaces",
             "workspace_kinds",
             "blobs",
-            // Users
+            // Security
+            "rate_limits",
+            // Auth
+            "jwks",
+            "verifications",
+            "accounts",
             "sessions",
+            // Users
             "users",
         ] {
             let status = transaction_manager
                 .drop_table(Table::drop().if_exists().table(table).to_owned())
                 .await;
-            match status {
-                Err(err) => {
-                    transaction.rollback().await?;
-                    panic!("{}", err)
-                }
-                _ => (),
+            if let Err(err) = status {
+                transaction.rollback().await?;
+                panic!("{}", err)
             }
         }
 

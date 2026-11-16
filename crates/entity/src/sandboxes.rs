@@ -2,7 +2,6 @@
 
 use sea_orm::entity::prelude::*;
 
-#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "sandboxes")]
 pub struct Model {
@@ -18,74 +17,91 @@ pub struct Model {
     pub init_override_script: Option<Uuid>,
     pub update_script: Uuid,
 
-    pub public: bool,
+    pub published_at: Option<DateTimeUtc>,
+}
 
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {
     #[sea_orm(
-        belongs_to,
-        from = "environment_id",
-        to = "id",
+        belongs_to = "super::challenges::Entity",
+        from = "Column::ChallengeId",
+        to = "super::challenges::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub environment: BelongsTo<super::environments::Entity>,
+    Challenge,
 
     #[sea_orm(
-        belongs_to,
-        relation_enum = "EnvironmentVersion",
-        from = "environment_version_id",
-        to = "id",
+        belongs_to = "super::workspace_versions::Entity",
+        from = "Column::ChallengeVersionId",
+        to = "super::workspace_versions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub environment_version: BelongsTo<super::workspace_versions::Entity>,
+    ChallengeVersion,
 
     #[sea_orm(
-        belongs_to,
-        from = "challenge_id",
-        to = "id",
+        belongs_to = "super::environments::Entity",
+        from = "Column::EnvironmentId",
+        to = "super::environments::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub challenge: BelongsTo<super::challenges::Entity>,
+    Environment,
 
     #[sea_orm(
-        belongs_to,
-        relation_enum = "ChallengeVersion",
-        from = "challenge_version_id",
-        to = "id",
+        belongs_to = "super::workspace_versions::Entity",
+        from = "Column::EnvironmentVersionId",
+        to = "super::workspace_versions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub challenge_version: BelongsTo<super::workspace_versions::Entity>,
+    EnvironmentVersion,
 
     #[sea_orm(
-        belongs_to,
-        from = "id",
-        to = "id",
+        belongs_to = "super::executions::Entity",
+        from = "Column::Id",
+        to = "super::executions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub execution: BelongsTo<super::executions::Entity>,
+    Execution,
 
     #[sea_orm(
-        belongs_to,
-        relation_enum = "InitOverrideScriptVersion",
-        from = "init_override_script",
-        to = "id",
+        belongs_to = "super::workspace_versions::Entity",
+        from = "Column::InitOverrideScript",
+        to = "super::workspace_versions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub init_override_script_version: BelongsTo<Option<super::workspace_versions::Entity>>,
+    InitOverrideScriptVersion,
 
     #[sea_orm(
-        belongs_to,
-        relation_enum = "UpdateScriptVersion",
-        from = "update_script",
-        to = "id",
+        belongs_to = "super::workspace_versions::Entity",
+        from = "Column::UpdateScript",
+        to = "super::workspace_versions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    pub update_script_version: BelongsTo<super::workspace_versions::Entity>,
+    UpdateScriptVersion,
+}
+
+impl Related<super::challenges::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Challenge.def()
+    }
+}
+
+impl Related<super::environments::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Environment.def()
+    }
+}
+
+impl Related<super::executions::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Execution.def()
+    }
 }
 
 impl ActiveModelBehavior for ActiveModel {}
