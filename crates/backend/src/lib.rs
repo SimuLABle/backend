@@ -24,7 +24,7 @@ fn build_addr() -> SocketAddr {
 fn build_router(state: Arc<AppState>) -> Router {
     let router = Router::new()
         .route("/", get(|| async { "Hello, backend!" }))
-        .merge(users::router())
+        .nest("/users", users::router())
         .with_state(state);
 
     Router::new().nest("/api", router)
