@@ -48,7 +48,7 @@ pub async fn start() {
     let db = db::connect().await.unwrap();
 
     let secret = std::env::var("APP_SECRET").expect("APP_SECRET (>= 32 chars)");
-    let auth = auth::build(db.clone(), &secret, "http://localhost:3000")
+    let auth = auth::build(db.clone(), &secret, format!("http://{}", &addr).as_str())
         .await
         .unwrap();
 
