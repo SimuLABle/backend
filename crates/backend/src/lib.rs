@@ -45,10 +45,13 @@ fn build_router(state: Arc<AppState>) -> Router {
 pub async fn start() {
     tracing_subscriber::fmt::init();
 
+    // set the address for the server to listen on
+    let addr = build_addr();
+
     let db = db::connect().await.unwrap();
 
     let secret = std::env::var("APP_SECRET").expect("APP_SECRET (>= 32 chars)");
-    let auth = auth::build(db.clone(), &secret, format!("http://{}", &addr).as_str())
+    let auth = auth::build(db.clone(), &secret, format!("http://{}", addr).as_str())
         .await
         .unwrap();
 
@@ -56,9 +59,6 @@ pub async fn start() {
 
     // build our application with the router
     let app = build_router(state);
-
-    // set the address for the server to listen on
-    let addr = build_addr();
 
     // start the server
     println!("Server running on http://{}", addr);
