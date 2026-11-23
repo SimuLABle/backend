@@ -18,12 +18,12 @@ pub(crate) struct AppState {
 }
 
 fn build_addr() -> SocketAddr {
-    let host: String = std::env::var("BACKEND_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
+    let host: String = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1".to_owned());
     let port: String = std::env::var("BACKEND_PORT").unwrap_or_else(|_| "3000".to_owned());
 
     format!("{}:{}", host, port)
         .parse()
-        .expect("BACKEND_HOST:BACKEND_PORT must be a valid socket address, e.g. 127.0.0.1:3000")
+        .expect("BIND_ADDR:BACKEND_PORT must be a valid socket address, e.g. 127.0.0.1:3000")
 }
 
 fn build_router(state: Arc<AppState>) -> Router {
