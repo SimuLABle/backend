@@ -28,7 +28,7 @@ pub async fn build(
     let mut config = AuthConfig::new(secret)
         .password_min_length(8)
         .base_url(base_url);
-    config.advanced.use_secure_cookies = Some(true);
+    config.advanced.default_cookie_attributes.http_only = Some(true);
     config.advanced.database.generate_id = Some(IdGeneration::Uuid);
 
     let store = SeaOrmStore::<AppAuthSchema>::new(config.clone(), db)
