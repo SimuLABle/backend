@@ -43,46 +43,77 @@ pub async fn build(
         )
         .plugin(SessionManagementPlugin::new())
         .plugin(PasswordManagementPlugin::new())
-        .plugin(AccountManagementPlugin::new())
-        .plugin(
-            OAuthPlugin::new()
-                .add_provider(
-                    "google",
-                    OAuthProvider::google("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
-                )
-                .add_provider(
-                    "github",
-                    OAuthProvider::github("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"),
-                )
-                .add_provider(
-                    "discord",
-                    OAuthProvider::discord("DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"),
-                ),
-        )
-        .plugin(
-            AdminPlugin::new()
-                .default_role(Role::User)
-                .admin_roles(vec![Role::Admin.into()])
-                .default_ban_reason("No reason specified".to_string())
-                .default_ban_expires_in((60 * 60 * 24) as f64) // Default ban time = 1 day
-                .allow_impersonating_admins(false),
-        )
-        .rate_limit(
-            RateLimitConfig::new()
-                // General API: 100 req/min
-                .default_limit(Duration::from_secs(60), 100)
-                // Sign-in: 10 req/min (brute-force protection)
-                .endpoint("/sign-in/email", Duration::from_secs(60), 10)
-                .endpoint("/sign-in/username", Duration::from_secs(60), 10)
-                // Sign-up: 5 req/min (spam protection)
-                .endpoint("/sign-up/email", Duration::from_secs(60), 5)
-                // Password reset: 3 req/5min (abuse protection)
-                .endpoint("/request-password-reset", Duration::from_secs(300), 3)
-                // Disable rate limits in dev
-                .enabled(cfg!(not(debug_assertions))),
-        )
-        .build()
-        .await?;
+        .plugin(AccountManagementPlugin::new());
 
-    Ok(Arc::new(auth))
+    if (cfg!(not(debug_assertions))) {
+        let providers = OAuthPlugin::new();
+
+        if (cfg!(feature = "with-google-provider")) {
+            providers.add_provider(
+                "google",
+                OAuthProvider::google(
+                    std::env::var("GOOGLE_CLIENT_ID")
+                        .expect("GOOGLE_CLIENT_ID is not set!")
+                        .into(),
+                    std::env::var("GOOGLE_CLIENT_SECRET")
+                        .expect("GOOGLE_CLIENT_SECRET is not set!")
+                        .into(),
+                ),
+            );
+        }
+
+        if (cfg!(feature = "with-github-provider")) {
+            providers.add_provider(
+                "github",
+                OAuthProvider::github(
+                    std::env::var("GITHUB_CLIENT_ID")
+                        .expect("GITHUB_CLIENT_ID is not set!")
+                        .into(),
+                    std::env::var("GITHUB_CLIENT_SECRET")
+                        .expect("GITHUB_CLIENT_SECRET is not set!")
+                        .into(),
+                ),
+            );
+        }
+
+        if cfg!(feature = "with-discord-provider") {
+            providers.add_provider(
+                "discord",
+                OAuthProvider::discord(
+                    std::env::var("DISCORD_CLIENT_ID")
+                        .expect("DISCORD_CLIENT_ID is not set!")
+                        .into(),
+                    std::env::var("DISCORD_CLIENT_SECRET")
+                        .expect("DISCORD_CLIENT_SECRET is not set!")
+                        .into(),
+                ),
+            );
+        }
+    }
+
+    auth.plugin(
+        AdminPlugin::new()
+            .default_role(Role::User)
+            .admin_roles(vec![Role::Admin.into()])
+            .default_ban_reason("No reason specified".to_string())
+            .default_ban_expires_in((60 * 60 * 24) as f64) // Default ban time = 1 day
+            .allow_impersonating_admins(false),
+    );
+
+    auth.rate_limit(
+        RateLimitConfig::new()
+            // General API: 100 req/min
+            .default_limit(Duration::from_secs(60), 100)
+            // Sign-in: 10 req/min (brute-force protection)
+            .endpoint("/sign-in/email", Duration::from_secs(60), 10)
+            .endpoint("/sign-in/username", Duration::from_secs(60), 10)
+            // Sign-up: 5 req/min (spam protection)
+            .endpoint("/sign-up/email", Duration::from_secs(60), 5)
+            // Password reset: 3 req/5min (abuse protection)
+            .endpoint("/request-password-reset", Duration::from_secs(300), 3)
+            // Disable rate limits in dev
+            .enabled(cfg!(not(debug_assertions))),
+    );
+
+    Ok(Arc::new(auth.build().await?))
 }

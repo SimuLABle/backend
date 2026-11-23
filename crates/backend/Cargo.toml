@@ -3,6 +3,18 @@ name = "backend"
 version.workspace = true
 edition.workspace = true
 
+[features]
+default = []
+
+with-providers = [
+  "with-google-provider",
+  "with-github-provider",
+  "with-discord-provider",
+]
+with-google-provider = []
+with-github-provider = []
+with-discord-provider = []
+
 [dependencies]
 entity = { path = "../entity" }
 
