@@ -4,7 +4,6 @@ use better_auth::{
     AuthConfig, BetterAuth,
     config::IdGeneration,
     middleware::RateLimitConfig,
-    plugin::AuthPlugin,
     plugins::{
         AccountManagementPlugin, AdminPlugin, EmailPasswordPlugin, OAuthPlugin,
         PasswordManagementPlugin, SessionManagementPlugin, oauth::OAuthProvider,
