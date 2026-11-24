@@ -9,6 +9,7 @@ use auth::Auth;
 pub(crate) mod auth;
 mod db;
 pub(crate) mod error;
+pub(crate) mod role;
 pub(crate) mod users;
 
 #[derive(Clone)]
