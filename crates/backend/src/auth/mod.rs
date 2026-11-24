@@ -6,7 +6,7 @@ use better_auth::{
     middleware::RateLimitConfig,
     plugins::{
         AccountManagementPlugin, AdminPlugin, EmailPasswordPlugin, OAuthPlugin,
-        PasswordManagementPlugin, SessionManagementPlugin, oauth::OAuthProvider,
+        PasswordManagementPlugin, SessionManagementPlugin,
     },
     seaorm::SeaOrmStore,
 };
@@ -18,7 +18,59 @@ use crate::role::Role;
 
 mod auth_schema;
 
+const BAN_DEFAULT_SECS: f64 = 24.0 * 60.0 * 60.0; // Default ban time = 1 day
+
 pub type Auth = BetterAuth<AppAuthSchema>;
+
+fn oauth_plugin() -> OAuthPlugin {
+    #[allow(unused_mut)]
+    let mut plugin = OAuthPlugin::new();
+
+    #[cfg(feature = "with-google-provider")]
+    {
+        plugin = plugin.add_provider(
+            "google",
+            better_auth::plugins::oauth::OAuthProvider::google(
+                &std::env::var("GOOGLE_CLIENT_ID").expect("GOOGLE_CLIENT_ID is not set!"),
+                &std::env::var("GOOGLE_CLIENT_SECRET").expect("GOOGLE_CLIENT_SECRET is not set!"),
+            ),
+        );
+    }
+
+    #[cfg(feature = "with-github-provider")]
+    {
+        plugin = plugin.add_provider(
+            "github",
+            better_auth::plugins::oauth::OAuthProvider::github(
+                &std::env::var("GITHUB_CLIENT_ID").expect("GITHUB_CLIENT_ID is not set!"),
+                &std::env::var("GITHUB_CLIENT_SECRET").expect("GITHUB_CLIENT_SECRET is not set!"),
+            ),
+        );
+    }
+
+    #[cfg(feature = "with-discord-provider")]
+    {
+        plugin = plugin.add_provider(
+            "discord",
+            better_auth::plugins::oauth::OAuthProvider::discord(
+                &std::env::var("DISCORD_CLIENT_ID").expect("DISCORD_CLIENT_ID is not set!"),
+                &std::env::var("DISCORD_CLIENT_SECRET").expect("DISCORD_CLIENT_SECRET is not set!"),
+            ),
+        );
+    }
+
+    plugin
+}
+
+fn rate_limit_config() -> RateLimitConfig {
+    RateLimitConfig::new()
+        .default_limit(Duration::from_secs(60), 100)
+        .endpoint("/sign-in/email", Duration::from_secs(60), 10)
+        .endpoint("/sign-in/username", Duration::from_secs(60), 10)
+        .endpoint("/sign-up/email", Duration::from_secs(60), 5)
+        .endpoint("/request-password-reset", Duration::from_secs(300), 3)
+        .enabled(cfg!(not(debug_assertions)))
+}
 
 pub async fn build(
     db: DatabaseConnection,
@@ -34,7 +86,7 @@ pub async fn build(
     let store = SeaOrmStore::<AppAuthSchema>::new(config.clone(), db)
         .with_plugin_schema::<AppPluginSchema>();
 
-    let auth = BetterAuth::<AppAuthSchema>::new(config)
+    let mut auth = BetterAuth::<AppAuthSchema>::new(config)
         .store(store)
         .plugin(
             EmailPasswordPlugin::new()
@@ -43,77 +95,18 @@ pub async fn build(
         )
         .plugin(SessionManagementPlugin::new())
         .plugin(PasswordManagementPlugin::new())
-        .plugin(AccountManagementPlugin::new());
+        .plugin(AccountManagementPlugin::new())
+        .plugin(
+            AdminPlugin::new()
+                .default_role(Role::User)
+                .admin_roles(vec![Role::Admin.into()])
+                .default_ban_reason("No reason specified".to_string())
+                .default_ban_expires_in(BAN_DEFAULT_SECS)
+                .allow_impersonating_admins(false),
+        )
+        .rate_limit(rate_limit_config());
 
-    if (cfg!(not(debug_assertions))) {
-        let providers = OAuthPlugin::new();
-
-        if (cfg!(feature = "with-google-provider")) {
-            providers.add_provider(
-                "google",
-                OAuthProvider::google(
-                    std::env::var("GOOGLE_CLIENT_ID")
-                        .expect("GOOGLE_CLIENT_ID is not set!")
-                        .into(),
-                    std::env::var("GOOGLE_CLIENT_SECRET")
-                        .expect("GOOGLE_CLIENT_SECRET is not set!")
-                        .into(),
-                ),
-            );
-        }
-
-        if (cfg!(feature = "with-github-provider")) {
-            providers.add_provider(
-                "github",
-                OAuthProvider::github(
-                    std::env::var("GITHUB_CLIENT_ID")
-                        .expect("GITHUB_CLIENT_ID is not set!")
-                        .into(),
-                    std::env::var("GITHUB_CLIENT_SECRET")
-                        .expect("GITHUB_CLIENT_SECRET is not set!")
-                        .into(),
-                ),
-            );
-        }
-
-        if cfg!(feature = "with-discord-provider") {
-            providers.add_provider(
-                "discord",
-                OAuthProvider::discord(
-                    std::env::var("DISCORD_CLIENT_ID")
-                        .expect("DISCORD_CLIENT_ID is not set!")
-                        .into(),
-                    std::env::var("DISCORD_CLIENT_SECRET")
-                        .expect("DISCORD_CLIENT_SECRET is not set!")
-                        .into(),
-                ),
-            );
-        }
-    }
-
-    auth.plugin(
-        AdminPlugin::new()
-            .default_role(Role::User)
-            .admin_roles(vec![Role::Admin.into()])
-            .default_ban_reason("No reason specified".to_string())
-            .default_ban_expires_in((60 * 60 * 24) as f64) // Default ban time = 1 day
-            .allow_impersonating_admins(false),
-    );
-
-    auth.rate_limit(
-        RateLimitConfig::new()
-            // General API: 100 req/min
-            .default_limit(Duration::from_secs(60), 100)
-            // Sign-in: 10 req/min (brute-force protection)
-            .endpoint("/sign-in/email", Duration::from_secs(60), 10)
-            .endpoint("/sign-in/username", Duration::from_secs(60), 10)
-            // Sign-up: 5 req/min (spam protection)
-            .endpoint("/sign-up/email", Duration::from_secs(60), 5)
-            // Password reset: 3 req/5min (abuse protection)
-            .endpoint("/request-password-reset", Duration::from_secs(300), 3)
-            // Disable rate limits in dev
-            .enabled(cfg!(not(debug_assertions))),
-    );
+    auth = auth.plugin(oauth_plugin());
 
     Ok(Arc::new(auth.build().await?))
 }
