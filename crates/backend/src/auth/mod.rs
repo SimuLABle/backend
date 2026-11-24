@@ -86,7 +86,7 @@ pub async fn build(
     let store = SeaOrmStore::<AppAuthSchema>::new(config.clone(), db)
         .with_plugin_schema::<AppPluginSchema>();
 
-    let mut auth = BetterAuth::<AppAuthSchema>::new(config)
+    let auth = BetterAuth::<AppAuthSchema>::new(config)
         .store(store)
         .plugin(
             EmailPasswordPlugin::new()
@@ -96,6 +96,7 @@ pub async fn build(
         .plugin(SessionManagementPlugin::new())
         .plugin(PasswordManagementPlugin::new())
         .plugin(AccountManagementPlugin::new())
+        .plugin(oauth_plugin())
         .plugin(
             AdminPlugin::new()
                 .default_role(Role::User)
@@ -104,9 +105,9 @@ pub async fn build(
                 .default_ban_expires_in(BAN_DEFAULT_SECS)
                 .allow_impersonating_admins(false),
         )
-        .rate_limit(rate_limit_config());
+        .rate_limit(rate_limit_config())
+        .build()
+        .await?;
 
-    auth = auth.plugin(oauth_plugin());
-
-    Ok(Arc::new(auth.build().await?))
+    Ok(Arc::new(auth))
 }
