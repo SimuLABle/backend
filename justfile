@@ -1,5 +1,9 @@
+set default-list
+
 set unstable
 set lists
+
+mod database 'justfiles/database.just'
 
 # TODO: a windows equivalent
 [unix]
@@ -10,6 +14,10 @@ set shell := ["powershell.exe", "-NoLogo", "-Command"]
 [windows]
 set script-interpreter := ["powershell.exe", "-NoLogo", "-Command"]
 
+alias c := cargo
+cargo +COMMAND='help':
+    cargo {{ COMMAND }}
+
 alias b := build
 [arg('RELEASE', long='release', short='r', value='--release')]
 [arg('VERBOSE', long='verbose', short='v', value='--verbose')]
@@ -19,7 +27,7 @@ build RELEASE='' VERBOSE='':
 alias s := start
 [arg('LIST', long='list', short='l', value='')]
 [arg('RELEASE', long='release', short='r', value='--release')]
-start BINARY='engine-service' RELEASE='' LIST='':
+start BINARY='' RELEASE='' LIST='':
     cargo run {{ RELEASE }} --bin {{ if LIST == '' { BINARY } }}
 
 alias l := lint
@@ -31,3 +39,19 @@ lint:
 alias t := test
 test:
     cargo test --workspace
+
+[arg('OVERWRITE', long='no-preserve-auth-schema', value='--force')]
+[confirm("This operation will probably mess up some important data\ncontinue? [Y/n]")]
+auth-schema OVERWRITE='':
+    better-auth-rs generate \
+        --database postgres --generate-id uuid \
+        --plugins jwt,username,anonymous,admin \
+        --rate-limit-database \
+        --schema-config misc/better-auth-schema-config.json \
+        --output misc/auth_schema.rs {{ OVERWRITE }}
+
+alias db := database
+alias dbu := database::url
+alias dbm := database::migrate
+alias dbr := database::refresh
+alias dbf := database::fresh

@@ -1,9 +1,9 @@
 [package]
-edition.workspace = true
 name = "migration"
+edition.workspace = true
+version.workspace = true
 publish = false
 rust-version = "1.85.0"
-version.workspace = true
 
 [lib]
 name = "migration"

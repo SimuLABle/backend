@@ -1,30 +1,9 @@
-[package]
-name = "backend"
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]
-entity = { path = "../entity" }
-
-axum = { workspace = true }
-tokio = { workspace = true }
-sea-orm = { workspace = true }
-better-auth = { workspace = true }
-uuid = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-thiserror = { workspace = true }
-tracing = { workspace = true }
-tracing-subscriber = { workspace = true }
-
-[dev-dependencies]
-axum = { workspace = true, features = ["macros"] }
-
 [workspace]
 resolver = "3"
 members = ["entity", "migration"]
 
 [workspace.package]
+version = "0.0.0"
 edition = "2024"
 publish = false
 
@@ -58,3 +37,28 @@ tracing-subscriber = "0.3"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+[package]
+name = "backend"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+entity = { path = "entity" }
+
+axum = { workspace = true }
+tokio = { workspace = true }
+sea-orm = { workspace = true }
+better-auth = { workspace = true }
+uuid = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+axum = { workspace = true, features = ["macros"] }
+
+[lint]
+workspace = true
