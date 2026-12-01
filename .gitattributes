@@ -1,0 +1,41 @@
+# Default
+*                 text=auto
+
+# Code
+*.rs              text diff=rust
+*.toml            text diff=toml
+Cargo.lock        text
+
+# Misc
+.editorconfig     text
+.vscode/*.json    linguist-language=JSON-with-Comments
+.zed/*.json    linguist-language=JSON-with-Comments
+
+*.just            text eol=lf
+Justfile          text eol=lf
+Dockerfile        text
+
+*.yml             text
+*.yaml            text
+
+# Docs
+*.md              text diff=markdown
+*.txt             text
+LICENSE           text
+README*           text
+
+# Assets
+*.png             binary
+*.jpg             binary
+*.jpeg            binary
+*.gif             binary
+*.ico             binary
+*.webp            binary
+*.svg             text
+
+*.zip             binary
+*.tar.gz          binary
+
+# Git
+.gitattributes    export-ignore
+.gitignore        export-ignore
