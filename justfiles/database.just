@@ -2,7 +2,7 @@ set default-list
 
 set working-directory := ".."
 
-generate_url := 'postgres://${DATABASE_USER}:${DATABASE_PASS}@${DATABASE_HOST:-127.0.0.1}:${DATABASE_PORT}/${DATABASE_NAME}'
+generate_url := 'postgres://${DATABASE_USER:-dev}:${DATABASE_PASS:-dev}@${DATABASE_HOST:-127.0.0.1}:${DATABASE_PORT:-5432}/${DATABASE_NAME:-simulable}'
 
 alias u := url
 @url:
@@ -11,7 +11,7 @@ alias u := url
 
 alias m := migrate
 migrate *COMMAND:
-    cargo run --bin migration -- --database-url {{ generate_url }} {{ COMMAND }}
+    cargo run -p migration -- --database-url {{ generate_url }} {{ COMMAND }}
 
 alias s := status
 status: (migrate 'status')
