@@ -16,6 +16,10 @@ set script-interpreter := ["powershell.exe", "-NoLogo", "-Command"]
 
 export SECRET_DIR := absolute_path("secrets")
 
+alias ms := make-secrets
+make-secrets:
+    cargo run -p scripts --bin make_secrets
+
 alias c := cargo
 cargo +COMMAND='help':
     cargo {{ COMMAND }}
@@ -29,7 +33,7 @@ build RELEASE='' VERBOSE='':
 alias s := start
 [arg('LIST', long='list', short='l', value='')]
 [arg('RELEASE', long='release', short='r', value='--release')]
-start BINARY='' RELEASE='' LIST='':
+start BINARY='backend' RELEASE='' LIST='':
     cargo run {{ RELEASE }} --bin {{ if LIST == '' { BINARY } }}
 
 alias l := lint
