@@ -64,6 +64,7 @@ pub async fn start() {
     let auth = auth::build(
         db.clone(),
         config.app_secret.expose_secret(),
+        &config.oauth,
         format!("http://{addr}").as_str(),
     )
     .await

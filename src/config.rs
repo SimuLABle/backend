@@ -1,5 +1,6 @@
-use std::{env, path::PathBuf};
+use std::{collections::HashMap, env, path::PathBuf};
 
+use better_auth::plugins::oauth::OAuthProvider;
 use figment::{
     Figment,
     providers::{Env, Format, Yaml},
@@ -17,6 +18,8 @@ pub struct AppConfig {
     pub app_secret: SecretString,
 
     pub database: DatabaseConfig,
+
+    pub oauth: OAuthConfig,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -28,6 +31,22 @@ pub struct DatabaseConfig {
 
     pub host: String,
     pub port: u16,
+}
+
+pub type OAuthConfig = HashMap<Provider, ProviderConfig>;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Provider {
+    Google,
+    Github,
+    Discord,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ProviderConfig {
+    pub client_id: SecretString,
+    pub client_secret: SecretString,
 }
 
 impl AppConfig {
@@ -48,5 +67,23 @@ impl AppConfig {
             .merge(Yaml::file(&secrets_file_path))
             .extract()
             .map_err(|err| ConfigError::Invalid(Box::new(err)))
+    }
+}
+
+impl Provider {
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Google => "google",
+            Self::Github => "github",
+            Self::Discord => "discord",
+        }
+    }
+
+    pub fn constructor(self) -> fn(&str, &str) -> OAuthProvider {
+        match self {
+            Self::Google => OAuthProvider::google,
+            Self::Github => OAuthProvider::github,
+            Self::Discord => OAuthProvider::discord,
+        }
     }
 }
