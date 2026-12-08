@@ -1,3 +1,5 @@
+use std::{io, path::PathBuf};
+
 use axum::{
     Json,
     http::StatusCode,
@@ -12,6 +14,18 @@ pub enum ApiError {
 
     #[error(transparent)]
     Db(#[from] sea_orm::DbErr),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ConfigError {
+    #[error("environment variable `{0}` is not set")]
+    MissingEnvVar(&'static str),
+
+    #[error("cannot read secrets file `{}`: {source}", path.display())]
+    SecretsFile { path: PathBuf, source: io::Error },
+
+    #[error("invalid configuration: {0}")]
+    Invalid(Box<figment::Error>),
 }
 
 impl IntoResponse for ApiError {
