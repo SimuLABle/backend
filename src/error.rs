@@ -18,6 +18,7 @@ pub enum ApiError {
 
 #[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
+    #[expect(dead_code)]
     #[error("environment variable `{0}` is not set")]
     MissingEnvVar(&'static str),
 

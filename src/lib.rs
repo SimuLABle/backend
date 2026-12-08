@@ -18,6 +18,7 @@ pub(crate) mod users;
 
 #[derive(Clone)]
 pub(crate) struct AppState {
+    #[expect(dead_code)]
     config: AppConfig,
     db: DatabaseConnection,
     auth: Arc<Auth>,

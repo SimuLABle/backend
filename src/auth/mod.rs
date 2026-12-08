@@ -15,10 +15,7 @@ use sea_orm::DatabaseConnection;
 pub use auth_schema::{AppAuthSchema, AppPluginSchema};
 use secrecy::ExposeSecret;
 
-use crate::{
-    config::{OAuthConfig, ProviderConfig},
-    role::Role,
-};
+use crate::{config::OAuthConfig, role::Role};
 
 mod auth_schema;
 
@@ -76,7 +73,7 @@ pub async fn build(
         .plugin(SessionManagementPlugin::new())
         .plugin(PasswordManagementPlugin::new())
         .plugin(AccountManagementPlugin::new())
-        .plugin(oauth_plugin(&oauth_config))
+        .plugin(oauth_plugin(oauth_config))
         .plugin(
             AdminPlugin::new()
                 .default_role(Role::User)
