@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["entity", "migration"]
+members = ["entity", "migration", "scripts"]
 
 [workspace.package]
 version = "0.0.0"
@@ -31,6 +31,9 @@ better-auth = { version = "1.0.0-alpha.5", git = "https://github.com/better-auth
 uuid = { version = "1.28", features = ["v4", "v7", "serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+dotenvy = "0.15"
+figment = { version = "0.10", features = ["env", "yaml"] }
+secrecy = { version = "0.10", features = ["serde"] }
 thiserror = "2"
 tracing = "0.1"
 tracing-subscriber = "0.3"
@@ -53,6 +56,9 @@ better-auth = { workspace = true }
 uuid = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+dotenvy = { workspace = true }
+figment = { workspace = true }
+secrecy = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
@@ -60,5 +66,5 @@ tracing-subscriber = { workspace = true }
 [dev-dependencies]
 axum = { workspace = true, features = ["macros"] }
 
-[lint]
+[lints]
 workspace = true

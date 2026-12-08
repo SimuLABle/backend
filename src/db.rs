@@ -1,18 +1,23 @@
 use sea_orm::{Database, DatabaseConnection, DbErr};
+use secrecy::{ExposeSecret, SecretString};
 
-fn make_db_url() -> String {
-    let name = std::env::var("DATABASE_NAME").expect("DATABASE_NAME is not set");
-    let user = std::env::var("DATABASE_USER").expect("DATABASE_USER is not set");
-    let host = std::env::var("DATABASE_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
-    let password = std::env::var("DATABASE_PASS").expect("DATABASE_PASS is not set");
-    let port = std::env::var("DATABASE_PORT").expect("DATABASE_PORT is not set");
+use crate::config::DatabaseConfig;
 
-    format!(
-        "postgres://{}:{}@{}:{}/{}",
-        user, password, host, port, name
-    )
+fn make_db_url(database_config: &DatabaseConfig) -> SecretString {
+    let DatabaseConfig {
+        name,
+        user,
+        password,
+        host,
+        port,
+    } = database_config;
+
+    SecretString::from(format!(
+        "postgres://{user}:{}@{host}:{port}/{name}",
+        password.expose_secret()
+    ))
 }
 
-pub async fn connect() -> Result<DatabaseConnection, DbErr> {
-    Database::connect(make_db_url()).await
+pub async fn connect(database_config: &DatabaseConfig) -> Result<DatabaseConnection, DbErr> {
+    Database::connect(make_db_url(database_config).expose_secret()).await
 }
