@@ -24,12 +24,12 @@ pub(crate) struct AppState {
 }
 
 fn build_addr() -> SocketAddr {
-    let host: String = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1".to_owned());
-    let port: String = std::env::var("BACKEND_PORT").unwrap_or_else(|_| "3000".to_owned());
+    let host = std::env::var("BIND_ADDR").unwrap_or("127.0.0.1".to_owned());
+    let port = std::env::var("PORT").unwrap_or("3000".to_owned());
 
-    format!("{}:{}", host, port)
+    format!("{host}:{port}")
         .parse()
-        .expect("BIND_ADDR:BACKEND_PORT must be a valid socket address, e.g. 127.0.0.1:3000")
+        .expect("BIND_ADDR:PORT must be a valid socket address, e.g. 127.0.0.1:3000")
 }
 
 fn build_router(state: Arc<AppState>) -> Router {
@@ -75,9 +75,9 @@ pub async fn start() {
     let app = build_router(state);
 
     // start the server
-    println!("Server running on http://{}", addr);
+    println!("Server running on http://{addr}");
 
-    // run our app with hyper, listening globally on port 3000
+    // run our app with hyper
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
