@@ -5,8 +5,12 @@ use better_auth::integrations::axum::AxumIntegration;
 use sea_orm::DatabaseConnection;
 
 use auth::Auth;
+use secrecy::ExposeSecret;
+
+use crate::config::AppConfig;
 
 pub(crate) mod auth;
+pub(crate) mod config;
 mod db;
 pub(crate) mod error;
 pub(crate) mod role;
@@ -14,6 +18,7 @@ pub(crate) mod users;
 
 #[derive(Clone)]
 pub(crate) struct AppState {
+    config: AppConfig,
     db: DatabaseConnection,
     auth: Arc<Auth>,
 }
@@ -64,7 +69,7 @@ pub async fn start() {
     .await
     .unwrap();
 
-    let state = Arc::new(AppState { db, auth });
+    let state = Arc::new(AppState { config, db, auth });
 
     // build our application with the router
     let app = build_router(state);
