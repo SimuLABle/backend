@@ -14,6 +14,8 @@ set shell := ["powershell.exe", "-NoLogo", "-Command"]
 [windows]
 set script-interpreter := ["powershell.exe", "-NoLogo", "-Command"]
 
+export SECRET_DIR := absolute_path("secrets")
+
 alias c := cargo
 cargo +COMMAND='help':
     cargo {{ COMMAND }}
