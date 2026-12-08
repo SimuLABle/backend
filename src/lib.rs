@@ -44,12 +44,17 @@ fn build_router(state: Arc<AppState>) -> Router {
 }
 
 pub async fn start() {
+    // load default .env
+    let _ = dotenvy::dotenv();
+
     tracing_subscriber::fmt::init();
+
+    let config = config::AppConfig::load().unwrap();
 
     // set the address for the server to listen on
     let addr = build_addr();
 
-    let db = db::connect().await.unwrap();
+    let db = db::connect(&config.database).await.unwrap();
 
     let secret = std::env::var("APP_SECRET").expect("APP_SECRET (>= 32 chars)");
     let auth = auth::build(db.clone(), &secret, format!("http://{}", addr).as_str())
