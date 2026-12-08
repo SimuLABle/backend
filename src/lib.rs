@@ -56,10 +56,13 @@ pub async fn start() {
 
     let db = db::connect(&config.database).await.unwrap();
 
-    let secret = std::env::var("APP_SECRET").expect("APP_SECRET (>= 32 chars)");
-    let auth = auth::build(db.clone(), &secret, format!("http://{}", addr).as_str())
-        .await
-        .unwrap();
+    let auth = auth::build(
+        db.clone(),
+        config.app_secret.expose_secret(),
+        format!("http://{addr}").as_str(),
+    )
+    .await
+    .unwrap();
 
     let state = Arc::new(AppState { db, auth });
 
