@@ -1,18 +1,41 @@
-use std::{collections::HashMap, env, path::PathBuf};
+use std::{
+    collections::HashMap,
+    env,
+    path::PathBuf,
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 use better_auth::plugins::oauth::OAuthProvider;
 use figment::{
     Figment,
-    providers::{Env, Format, Yaml},
+    providers::{Env, Format, Serialized, Yaml},
 };
 use secrecy::SecretString;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::error::ConfigError;
+
+static CONFIG_LOADED: AtomicBool = AtomicBool::new(false);
 
 const SECRET_DIR_VAR: &str = "SECRET_DIR";
 const SECRET_FILE_NAME: &str = ".secrets.yaml";
 
+/// This configuration struct is here to handle all the parameters that will be set once and never touched again, therefore, dropped later.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InitConfig {
+    pub base_url: String,
+
+    pub binding_addr: String,
+    pub port: u16,
+
+    pub https: bool,
+
+    pub frontend_origin: String,
+    pub engine_service_origin: String,
+}
+
+/// This configuration struct holds every secrets or sensitive informations that MIGHT be used in the future.
+/// It can only be loaded once for security purpose but the fields could be changed through API endpoints.
 #[derive(Debug, Clone, Deserialize)]
 pub struct AppConfig {
     pub app_secret: SecretString,
@@ -49,8 +72,36 @@ pub struct ProviderConfig {
     pub client_secret: SecretString,
 }
 
-impl AppConfig {
+impl InitConfig {
     pub fn load() -> Result<Self, ConfigError> {
+        Figment::from(Serialized::defaults(InitConfig::default()))
+            .merge(Env::raw())
+            .extract()
+            .map_err(|err| ConfigError::Invalid(Box::new(err)))
+    }
+}
+
+impl Default for InitConfig {
+    fn default() -> InitConfig {
+        InitConfig {
+            base_url: "http://127.0.0.1:3000".to_owned(),
+
+            binding_addr: "127.0.0.1".to_owned(),
+            port: 3000,
+            https: false,
+
+            frontend_origin: "http://127.0.0.1:4200".to_owned(),
+            engine_service_origin: "http://127.0.0.1:3001".to_owned(),
+        }
+    }
+}
+
+impl AppConfig {
+    pub fn load() -> Result<Option<Self>, ConfigError> {
+        if CONFIG_LOADED.swap(true, Ordering::AcqRel) {
+            return Ok(None);
+        }
+
         let secrets_dir_path = env::var_os(SECRET_DIR_VAR)
             .map(PathBuf::from)
             .unwrap_or(PathBuf::from("/run/secrets/"));
