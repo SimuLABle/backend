@@ -1,13 +1,18 @@
-use std::{net::SocketAddr, sync::Arc};
+use std::{net::SocketAddr, sync::Arc, time::Duration};
 
-use axum::{Router, routing::get};
+use axum::{
+    Router,
+    http::{HeaderName, HeaderValue, Method, header},
+    routing::get,
+};
 use better_auth::integrations::axum::AxumIntegration;
 use sea_orm::DatabaseConnection;
 
 use auth::Auth;
 use secrecy::ExposeSecret;
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
-use crate::config::AppConfig;
+use crate::config::{AppConfig, InitConfig};
 
 pub(crate) mod auth;
 pub(crate) mod config;
@@ -24,16 +29,35 @@ pub(crate) struct AppState {
     auth: Arc<Auth>,
 }
 
-fn build_addr() -> SocketAddr {
-    let host = std::env::var("BIND_ADDR").unwrap_or("127.0.0.1".to_owned());
-    let port = std::env::var("PORT").unwrap_or("3000".to_owned());
+fn cors_layer(config: &InitConfig) -> CorsLayer {
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::list(vec![
+            HeaderValue::from_str(&config.frontend_origin).unwrap(),
+            HeaderValue::from_str(&config.engine_service_origin).unwrap(),
+        ]))
+        .allow_methods([
+            Method::GET,
+            Method::POST,
+            Method::PUT,
+            Method::PATCH,
+            Method::DELETE,
+        ])
+        .allow_headers([
+            header::CONTENT_TYPE,
+            HeaderName::from_static("x-xsrf-token"),
+        ])
+        .allow_credentials(true)
+        .max_age(Duration::from_secs(600))
+}
 
-    format!("{host}:{port}")
+#[inline]
+fn build_addr(config: &InitConfig) -> SocketAddr {
+    format!("{}:{}", config.binding_addr, config.port)
         .parse()
         .expect("BIND_ADDR:PORT must be a valid socket address, e.g. 127.0.0.1:3000")
 }
 
-fn build_router(state: Arc<AppState>) -> Router {
+fn build_router(state: Arc<AppState>, config: &InitConfig) -> Router {
     let auth_router = state
         .auth
         .clone()
@@ -46,7 +70,7 @@ fn build_router(state: Arc<AppState>) -> Router {
         .nest("/auth", auth_router)
         .with_state(state);
 
-    Router::new().nest("/api", router)
+    Router::new().nest("/api", router).layer(cors_layer(config))
 }
 
 pub async fn start() {
@@ -55,10 +79,8 @@ pub async fn start() {
 
     tracing_subscriber::fmt::init();
 
-    let config = config::AppConfig::load().unwrap();
-
-    // set the address for the server to listen on
-    let addr = build_addr();
+    let init_config = config::InitConfig::load().unwrap();
+    let config = config::AppConfig::load().unwrap().unwrap();
 
     let db = db::connect(&config.database).await.unwrap();
 
@@ -66,7 +88,9 @@ pub async fn start() {
         db.clone(),
         config.app_secret.expose_secret(),
         &config.oauth,
-        format!("http://{addr}").as_str(),
+        &init_config.base_url,
+        &init_config.frontend_origin,
+        &init_config.engine_service_origin,
     )
     .await
     .unwrap();
@@ -74,7 +98,10 @@ pub async fn start() {
     let state = Arc::new(AppState { config, db, auth });
 
     // build our application with the router
-    let app = build_router(state);
+    let app = build_router(state, &init_config);
+
+    // set the address for the server to listen on
+    let addr = build_addr(&init_config);
 
     // start the server
     println!("Server running on http://{addr}");
