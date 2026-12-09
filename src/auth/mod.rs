@@ -53,9 +53,13 @@ pub async fn build(
     secret: &str,
     oauth_config: &OAuthConfig,
     base_url: &str,
+    frontend_origin: &str,
+    engine_service_origin: &str,
 ) -> Result<Arc<Auth>, Box<dyn std::error::Error>> {
     let mut config = AuthConfig::new(secret)
         .password_min_length(8)
+        .trusted_origin(frontend_origin)
+        .trusted_origin(engine_service_origin)
         .base_url(base_url);
     config.advanced.default_cookie_attributes.http_only = Some(true);
     config.advanced.database.generate_id = Some(IdGeneration::Uuid);
