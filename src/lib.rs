@@ -76,6 +76,7 @@ fn build_router(state: Arc<AppState>, config: &InitConfig) -> Router {
 pub async fn start() {
     // load default .env
     let _ = dotenvy::dotenv();
+    let _ = dotenvy::from_filename_override(".env.local");
 
     tracing_subscriber::fmt::init();
 
