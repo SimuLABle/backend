@@ -1,11 +1,10 @@
 [package]
-name = "backend"
+name = "scripts"
 version.workspace = true
 edition.workspace = true
+publish.workspace = true
 
 [dependencies]
-axum = { workspace = true }
-tokio = { workspace = true }
 
 [lints]
 workspace = true

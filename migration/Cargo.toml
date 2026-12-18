@@ -1,0 +1,18 @@
+[package]
+name = "migration"
+edition.workspace = true
+version.workspace = true
+publish = false
+rust-version = "1.85.0"
+
+[lib]
+name = "migration"
+path = "src/lib.rs"
+
+[dependencies]
+entity = { path = "../entity" }
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
+sea-orm-migration = { workspace = true }
+
+[lints]
+workspace = true

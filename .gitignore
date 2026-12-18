@@ -1,0 +1,7 @@
+target/
+
+*.secrets.*
+!*.secrets.*.example
+
+.env.local
+.env.*.local
