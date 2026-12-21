@@ -8,10 +8,10 @@ pub struct Model {
     #[sea_orm(primary_key, auto_increment = false)]
     pub id: Uuid,
 
-    pub challenge_id: i32,
     pub challenge_version_id: Uuid,
+    pub environment_version_id: Uuid,
 
-    pub update_script: Uuid,
+    pub user_script: Uuid,
 
     pub successful: bool,
 }
@@ -19,13 +19,13 @@ pub struct Model {
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
     #[sea_orm(
-        belongs_to = "super::challenges::Entity",
-        from = "Column::ChallengeId",
-        to = "super::challenges::Column::Id",
+        belongs_to = "super::challenge_compatibility::Entity",
+        from = "(Column::ChallengeVersionId, Column::EnvironmentVersionId)",
+        to = "(super::challenge_compatibility::Column::ChallengeVersionId, super::challenge_compatibility::Column::EnvironmentVersionId)",
         on_update = "NoAction",
-        on_delete = "Restrict"
+        on_delete = "NoAction"
     )]
-    Challenge,
+    ChallengeCompatibility,
 
     #[sea_orm(
         belongs_to = "super::executions::Entity",
@@ -38,32 +38,29 @@ pub enum Relation {
 
     #[sea_orm(
         belongs_to = "super::workspace_versions::Entity",
-        from = "Column::ChallengeVersionId",
+        from = "Column::UserScript",
         to = "super::workspace_versions::Column::Id",
         on_update = "NoAction",
         on_delete = "Restrict"
     )]
-    ChallengeVersion,
-
-    #[sea_orm(
-        belongs_to = "super::workspace_versions::Entity",
-        from = "Column::UpdateScript",
-        to = "super::workspace_versions::Column::Id",
-        on_update = "NoAction",
-        on_delete = "Restrict"
-    )]
-    UpdateScriptVersion,
+    WorkspaceVersion,
 }
 
-impl Related<super::challenges::Entity> for Entity {
+impl Related<super::challenge_compatibility::Entity> for Entity {
     fn to() -> RelationDef {
-        Relation::Challenge.def()
+        Relation::ChallengeCompatibility.def()
     }
 }
 
 impl Related<super::executions::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Execution.def()
+    }
+}
+
+impl Related<super::workspace_versions::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::WorkspaceVersion.def()
     }
 }
 

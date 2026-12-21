@@ -11,7 +11,6 @@ pub struct Model {
         default_expr = r#"Expr::cust("uuidv7()")"#
     )]
     pub id: Uuid,
-    #[sea_orm(unique_key = "workspace_versions_unique_0")]
     pub workspace_id: Uuid,
     pub parent_version_id: Option<Uuid>,
 
@@ -23,10 +22,7 @@ pub struct Model {
     )]
     pub description: String,
 
-    #[sea_orm(
-        unique_key = "workspace_versions_unique_0",
-        comment = "None = draft ; Some = release"
-    )]
+    #[sea_orm(comment = "None = draft ; Some = release")]
     pub tag: Option<String>,
 
     pub created_by: Uuid,

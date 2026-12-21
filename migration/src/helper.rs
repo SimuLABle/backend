@@ -75,7 +75,6 @@ impl EntityDdl {
         Ok(())
     }
 
-    #[expect(unused)]
     pub fn with_indexes(mut self, indexes: Vec<IndexCreateStatement>) -> Self {
         for index in indexes {
             self.indexes.push(index);
@@ -99,13 +98,62 @@ pub fn load_entities(schema: &Schema) -> Vec<EntityDdl> {
         EntityDdl::new(schema, blobs::Entity),
         EntityDdl::new(schema, workspace_kinds::Entity),
         EntityDdl::new(schema, workspaces::Entity),
-        EntityDdl::new(schema, workspace_versions::Entity),
+        EntityDdl::new(schema, workspace_versions::Entity).with_indexes(vec![
+            Index::create()
+                .name("workspace_versions_id_workspace_id_key")
+                .table(workspace_versions::Entity)
+                .col(workspace_versions::Column::Id)
+                .col(workspace_versions::Column::WorkspaceId)
+                .unique()
+                .to_owned(),
+            Index::create()
+                .name("workspace_versions_workspace_id_tag")
+                .table(workspace_versions::Entity)
+                .col(workspace_versions::Column::WorkspaceId)
+                .col(workspace_versions::Column::Tag)
+                .unique()
+                .to_owned(),
+        ]),
         EntityDdl::new(schema, workspace_file_roles::Entity),
         EntityDdl::new(schema, workspace_kind_roles::Entity),
         EntityDdl::new(schema, workspace_version_files::Entity),
         // Simulation Building
-        EntityDdl::new(schema, environments::Entity),
-        EntityDdl::new(schema, challenges::Entity),
+        EntityDdl::new(schema, environments::Entity).with_indexes(vec![
+            Index::create()
+                .name("environments_id_workspace_id_key")
+                .table(environments::Entity)
+                .col(environments::Column::Id)
+                .col(environments::Column::WorkspaceId)
+                .unique()
+                .to_owned(),
+        ]),
+        EntityDdl::new(schema, environment_versions::Entity).with_indexes(vec![
+            Index::create()
+                .name("environment_versions_workspace_version_id_environment_id_key")
+                .table(environment_versions::Entity)
+                .col(environment_versions::Column::WorkspaceVersionId)
+                .col(environment_versions::Column::EnvironmentId)
+                .unique()
+                .to_owned(),
+        ]),
+        EntityDdl::new(schema, challenges::Entity).with_indexes(vec![
+            Index::create()
+                .name("challenges_id_workspace_id_key")
+                .table(challenges::Entity)
+                .col(challenges::Column::Id)
+                .col(challenges::Column::WorkspaceId)
+                .unique()
+                .to_owned(),
+            Index::create()
+                .name("challenges_id_environment_id_key")
+                .table(challenges::Entity)
+                .col(challenges::Column::Id)
+                .col(challenges::Column::EnvironmentId)
+                .unique()
+                .to_owned(),
+        ]),
+        EntityDdl::new(schema, challenge_versions::Entity),
+        EntityDdl::new(schema, challenge_compatibility::Entity),
         // User Space
         EntityDdl::new(schema, user_scripts::Entity),
         EntityDdl::new(schema, execution_status::Entity),
