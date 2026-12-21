@@ -22,9 +22,7 @@ pub struct Model {
     )]
     pub description: String,
 
-    #[sea_orm(
-        comment = "None = draft ; Some = release"
-    )]
+    #[sea_orm(comment = "None = draft ; Some = release")]
     pub tag: Option<String>,
 
     pub created_by: Uuid,
