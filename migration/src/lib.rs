@@ -1,5 +1,7 @@
 pub use sea_orm_migration::prelude::*;
 
+pub(crate) mod helper;
+
 mod m20261031_161545_create_tables_from_schema;
 
 pub struct Migrator;
