@@ -19,7 +19,6 @@ pub struct Model {
     #[sea_orm(column_type = "Text")]
     pub description: String,
 
-    #[sea_orm(unique)]
     pub workspace_id: Uuid,
 
     pub created_by: Uuid,
@@ -42,9 +41,6 @@ pub enum Relation {
         on_delete = "Restrict"
     )]
     Environment,
-
-    #[sea_orm(has_many = "super::runs::Entity")]
-    Runs,
 
     #[sea_orm(has_many = "super::sandboxes::Entity")]
     Sandboxes,
@@ -80,12 +76,6 @@ pub enum Relation {
 impl Related<super::environments::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Environment.def()
-    }
-}
-
-impl Related<super::runs::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::Runs.def()
     }
 }
 

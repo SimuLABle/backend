@@ -11,7 +11,13 @@ pub use super::audit_resource_types::Entity as AuditResourceTypes;
 #[allow(unused_imports)]
 pub use super::blobs::Entity as Blobs;
 #[allow(unused_imports)]
+pub use super::challenge_compatibility::Entity as ChallengeCompatibility;
+#[allow(unused_imports)]
+pub use super::challenge_versions::Entity as ChallengeVersions;
+#[allow(unused_imports)]
 pub use super::challenges::Entity as Challenges;
+#[allow(unused_imports)]
+pub use super::environment_versions::Entity as EnvironmentVersions;
 #[allow(unused_imports)]
 pub use super::environments::Entity as Environments;
 #[allow(unused_imports)]
