@@ -58,7 +58,7 @@ impl EntityDdl {
     pub async fn drop(self, manager: &SchemaManager<'_>) -> Result<(), DbErr> {
         let backend = manager.get_database_backend();
 
-        eprintln!("\n\tcreating table '{}'", &self.table_name);
+        eprintln!("\n\tcreating table '{}'", self.table_name);
         eprintln!(
             ">>>>>>>>>>>>>>>\n{}\n<<<<<<<<<<<<<<<",
             backend.build(&self.table.1)
