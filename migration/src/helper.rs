@@ -17,15 +17,21 @@ pub struct EntityDdl {
 impl EntityDdl {
     pub fn new<E: EntityTrait>(schema: &Schema, entity: E) -> Self {
         let table_name = entity.table_name().to_owned();
+
+        let create = schema
+            .create_table_from_entity(entity)
+            .if_not_exists()
+            .to_owned();
         let drop = Table::drop()
             .if_exists()
             .table(table_name.clone())
             .to_owned();
+        let indexes = schema.create_index_from_entity(entity);
 
         Self {
             table_name,
-            table: (schema.create_table_from_entity(entity), drop),
-            indexes: schema.create_index_from_entity(entity),
+            table: (create, drop),
+            indexes,
         }
     }
 
